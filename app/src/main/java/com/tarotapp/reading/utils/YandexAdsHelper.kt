@@ -5,6 +5,8 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.tarotapp.reading.BuildConfig
+import com.yandex.mobile.ads.banner.BannerAdEventListener
 import com.yandex.mobile.ads.banner.BannerAdSize
 import com.yandex.mobile.ads.banner.BannerAdView
 import com.yandex.mobile.ads.common.AdError
@@ -22,11 +24,10 @@ import com.yandex.mobile.ads.appopenad.AppOpenAdLoadListener
 import com.yandex.mobile.ads.appopenad.AppOpenAdLoader
 import android.util.Log
 
-// Рекламные ID - замените на реальные ID из Yandex Ads
 object AdUnitIds {
-    const val BANNER_AD = "R-M-14492209-3"
-    const val INTERSTITIAL_AD = "R-M-14492209-1"
-    const val APP_OPEN_AD = "R-M-14492209-2"
+    val BANNER_AD = if (BuildConfig.DEBUG) "demo-banner-yandex" else "R-M-14492209-3"
+    val INTERSTITIAL_AD = if (BuildConfig.DEBUG) "demo-interstitial-yandex" else "R-M-14492209-1"
+    val APP_OPEN_AD = if (BuildConfig.DEBUG) "demo-appopenad-yandex" else "R-M-14492209-2"
 }
 
 @Composable
@@ -39,6 +40,23 @@ fun YandexBannerAd(
         modifier = modifier,
         factory = { context ->
             BannerAdView(context).apply {
+                setBannerAdEventListener(object : BannerAdEventListener {
+                    override fun onAdLoaded() {
+                        Log.d("TarotAppAds", "Banner loaded (ID: $adUnitId)")
+                    }
+
+                    override fun onAdFailedToLoad(error: AdRequestError) {
+                        Log.w("TarotAppAds", "Banner failed to load (ID: $adUnitId): ${error.description}")
+                    }
+
+                    override fun onImpression(data: ImpressionData?) {
+                        Log.d("TarotAppAds", "Banner impression recorded (ID: $adUnitId)")
+                    }
+
+                    override fun onAdClicked() = Unit
+                    override fun onLeftApplication() = Unit
+                    override fun onReturnedToApplication() = Unit
+                })
                 setAdUnitId(adUnitId)
                 setAdSize(BannerAdSize.inlineSize(context, 320, 50))
                 val adRequest = AdRequest.Builder().build()

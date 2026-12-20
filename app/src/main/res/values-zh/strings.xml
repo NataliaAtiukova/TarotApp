@@ -2,7 +2,7 @@
     <string name="app_name">塔罗牌：占卜与卡牌解读</string>
     
     <!-- 导航 -->
-    <string name="nav_home">首页</string>
+    <string name="nav_home">今日</string>
     <string name="nav_history">历史</string>
     <string name="nav_subscriptions">订阅</string>
     
@@ -136,4 +136,34 @@
     <string name="restart_required">需要重新启动应用以应用语言更改</string>
     <string name="restart_now">立即重启</string>
     <string name="later">稍后</string>
+
+    <!-- Deck library and readings -->
+    <string name="home_brand">塔罗</string>
+    <string name="nav_decks">牌组</string>
+    <string name="active_deck">当前牌组</string>
+    <string name="home_spreads">牌阵</string>
+    <string name="daily_prompt">今天你想带着什么问题开始？</string>
+    <string name="deck_classic">经典塔罗</string>
+    <string name="deck_classic_summary">传统韦特图像</string>
+    <string name="deck_shadow">暗影之月</string>
+    <string name="deck_shadow_summary">哥特塔罗 · 恐惧、选择与改变</string>
+    <string name="deck_bond">亲密塔罗</string>
+    <string name="deck_bond_summary">关系 · 渴望、信任与界限</string>
+    <string name="deck_oracle">月相神谕</string>
+    <string name="deck_oracle_summary">24 个月相象征 · 节律与改变</string>
+    <string name="deck_select">选择</string>
+    <string name="deck_selected">已选</string>
+    <string name="deck_guide">牌义指南</string>
+    <string name="deck_open_guide">牌义指南 · %1$s</string>
+    <string name="deck_search">牌名</string>
+    <string name="deck_no_cards">未找到牌</string>
+    <string name="deck_meanings_english">牌义为英语</string>
+    <string name="reading_prompt">想好一个问题，再翻开牌阵。</string>
+    <string name="reveal_spread">翻开牌阵</string>
+    <string name="reading_position">第 %1$d 张</string>
+    <string name="reading_past">过去</string>
+    <string name="reading_present">现在</string>
+    <string name="reading_future">未来</string>
+    <string name="reading_saved">牌阵已保存</string>
+    <string name="btn_close">关闭</string>
 </resources> 

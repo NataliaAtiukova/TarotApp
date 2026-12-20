@@ -2,7 +2,7 @@
     <string name="app_name">Tarot: Adivinación y Lectura de Cartas</string>
     
     <!-- Navegación -->
-    <string name="nav_home">Inicio</string>
+    <string name="nav_home">Hoy</string>
     <string name="nav_history">Historial</string>
     <string name="nav_subscriptions">Suscripciones</string>
     
@@ -116,4 +116,34 @@
     <string name="restart_required">La aplicación debe reiniciarse para aplicar los cambios de idioma</string>
     <string name="restart_now">Reiniciar ahora</string>
     <string name="later">Más tarde</string>
+
+    <!-- Deck library and readings -->
+    <string name="home_brand">Tarot</string>
+    <string name="nav_decks">Mazos</string>
+    <string name="active_deck">Mazo activo</string>
+    <string name="home_spreads">Tiradas</string>
+    <string name="daily_prompt">¿Con qué pregunta quieres empezar el día?</string>
+    <string name="deck_classic">Tarot clásico</string>
+    <string name="deck_classic_summary">Imágenes tradicionales de Waite</string>
+    <string name="deck_shadow">Luna en sombra</string>
+    <string name="deck_shadow_summary">Tarot gótico · miedos, decisiones y cambios</string>
+    <string name="deck_bond">Tarot de la intimidad</string>
+    <string name="deck_bond_summary">Relaciones · deseo, confianza y límites</string>
+    <string name="deck_oracle">Oráculo lunar</string>
+    <string name="deck_oracle_summary">24 símbolos lunares · ritmos y cambios</string>
+    <string name="deck_select">Elegir</string>
+    <string name="deck_selected">Activo</string>
+    <string name="deck_guide">Guía de cartas</string>
+    <string name="deck_open_guide">Guía · %1$s</string>
+    <string name="deck_search">Nombre de la carta</string>
+    <string name="deck_no_cards">No se encontraron cartas</string>
+    <string name="deck_meanings_english">Interpretaciones en inglés</string>
+    <string name="reading_prompt">Piensa en una pregunta y abre la tirada.</string>
+    <string name="reveal_spread">Abrir tirada</string>
+    <string name="reading_position">Carta %1$d</string>
+    <string name="reading_past">Pasado</string>
+    <string name="reading_present">Presente</string>
+    <string name="reading_future">Futuro</string>
+    <string name="reading_saved">Tirada guardada</string>
+    <string name="btn_close">Cerrar</string>
 </resources> 

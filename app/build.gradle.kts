@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+}
+
+val ruStoreRelease = providers.gradleProperty("store").orNull == "rustore"
+val releaseSigning = Properties().apply {
+    val signingFile = rootProject.file("release-signing.properties")
+    if (signingFile.isFile) signingFile.inputStream().use(::load)
 }
 
 android {
@@ -9,11 +17,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.tarotapp.reading"
+        applicationId = if (ruStoreRelease) "com.example.tarotapp" else "com.tarotapp.reading"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = if (ruStoreRelease) 10 else 4
+        versionName = if (ruStoreRelease) "10.0" else "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -29,10 +37,10 @@ android {
             keyPassword = "android"
         }
         create("release") {
-            storeFile = file("/Volumes/KINGSTON/AndroidStudioProjects/Keystore_TarotApp/keystore/tarotapp-release-key.jks")
-            storePassword = "s7(F4*Clj0"
-            keyAlias = "tarotapp_key_alias"
-            keyPassword = "s7(F4*Clj0"
+            releaseSigning.getProperty("storeFile")?.let { storeFile = file(it) }
+            storePassword = releaseSigning.getProperty("storePassword")
+            keyAlias = releaseSigning.getProperty("keyAlias")
+            keyPassword = releaseSigning.getProperty("keyPassword")
         }
     }
 
@@ -62,6 +70,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
@@ -123,5 +132,5 @@ dependencies {
     implementation("com.google.accompanist:accompanist-flowlayout:0.32.0")
 
     // Яндекс Mobile Ads SDK
-    implementation("com.yandex.android:mobileads:7.14.0")
+    implementation("com.yandex.android:mobileads:7.18.7")
 }

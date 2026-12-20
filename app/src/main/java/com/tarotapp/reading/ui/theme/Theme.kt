@@ -1,62 +1,30 @@
 package com.tarotapp.reading.ui.theme
 
-import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
-import com.tarotapp.reading.ui.theme.*
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = MysticGold,
-    onPrimary = DeepPurple,
-    secondary = SoftPurple,
-    onSecondary = StardustWhite,
-    tertiary = CrystalBlue,
-    background = DarkBlue,
-    surface = CardBackground,
-    onSurface = StardustWhite,
-    error = MysticRed,
-    onError = StardustWhite
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = DeepPurple,
-    onPrimary = StardustWhite,
-    secondary = SoftPurple,
-    onSecondary = DeepPurple,
-    tertiary = CrystalBlue,
-    background = StardustWhite,
-    surface = MoonlightSilver,
-    onSurface = DeepPurple,
-    error = MysticRed,
-    onError = StardustWhite
+private val Night = darkColorScheme(
+    primary = Color(0xFFE8B993),
+    onPrimary = Color(0xFF301D20),
+    primaryContainer = Color(0xFF37262A),
+    onPrimaryContainer = Color(0xFFF9E5D8),
+    secondary = Color(0xFFE4B7A1),
+    onSecondary = Color(0xFF341E1A),
+    tertiary = Color(0xFFF2A9B6),
+    background = Color(0xFF141218),
+    onBackground = Color(0xFFF4EDE6),
+    surface = Color(0xFF1C181F),
+    onSurface = Color(0xFFF4EDE6),
+    surfaceVariant = Color(0xFF2D222D),
+    onSurfaceVariant = Color(0xFFCDBFC5),
+    outline = Color(0xFF9A858C),
+    outlineVariant = Color(0xFF49363D),
+    error = Color(0xFFFFB4AB)
 )
 
 @Composable
-fun TarotAppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
-) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-
-    val activity = LocalContext.current as Activity
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            activity.window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(activity.window, view).isAppearanceLightStatusBars = !darkTheme
-        }
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = Shapes,
-        content = content
-    )
+fun TarotAppTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = Night, typography = Typography, shapes = Shapes, content = content)
 }

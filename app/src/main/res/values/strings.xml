@@ -2,7 +2,7 @@
     <string name="app_name">Tarot: Гадания на таро, расклад</string>
     
     <!-- Навигация -->
-    <string name="nav_home">Главная</string>
+    <string name="nav_home">Сегодня</string>
     <string name="nav_history">История</string>
     <string name="nav_subscriptions">Подписки</string>
     
@@ -70,7 +70,7 @@
     <!-- Карта дня -->
     <string name="tarot_of_the_day">Карта дня</string>
     <string name="press_button_to_draw_card">Нажмите кнопку, чтобы вытянуть карту</string>
-    <string name="draw_card">Вытянуть карту</string>
+    <string name="draw_card">Открыть карту</string>
     <string name="another_card">Другая карта</string>
     <string name="save_spread">Сохранить расклад</string>
     <string name="spread_saved">Расклад сохранен!</string>
@@ -136,4 +136,34 @@
     <string name="restart_required">Для применения изменений языка необходимо перезапустить приложение</string>
     <string name="restart_now">Перезапустить сейчас</string>
     <string name="later">Позже</string>
+
+    <!-- Deck library and readings -->
+    <string name="home_brand">Таро</string>
+    <string name="nav_decks">Колоды</string>
+    <string name="active_deck">Активная колода</string>
+    <string name="home_spreads">Расклады</string>
+    <string name="daily_prompt">С каким вопросом вы хотите начать день?</string>
+    <string name="deck_classic">Классическое Таро</string>
+    <string name="deck_classic_summary">Традиционные образы Уэйта</string>
+    <string name="deck_shadow">Луна в тени</string>
+    <string name="deck_shadow_summary">Готическое Таро · страхи, выбор и перемены</string>
+    <string name="deck_bond">Таро близости</string>
+    <string name="deck_bond_summary">Отношения · влечение, доверие и границы</string>
+    <string name="deck_oracle">Лунный оракул</string>
+    <string name="deck_oracle_summary">24 лунных символа · ритмы и перемены</string>
+    <string name="deck_select">Выбрать</string>
+    <string name="deck_selected">Выбрана</string>
+    <string name="deck_guide">Справочник карт</string>
+    <string name="deck_open_guide">Справочник · %1$s</string>
+    <string name="deck_search">Название карты</string>
+    <string name="deck_no_cards">Карты не найдены</string>
+    <string name="deck_meanings_english">Трактовки на английском</string>
+    <string name="reading_prompt">Сформулируйте вопрос и откройте расклад.</string>
+    <string name="reveal_spread">Открыть расклад</string>
+    <string name="reading_position">Карта %1$d</string>
+    <string name="reading_past">Прошлое</string>
+    <string name="reading_present">Настоящее</string>
+    <string name="reading_future">Будущее</string>
+    <string name="reading_saved">Расклад сохранён</string>
+    <string name="btn_close">Закрыть</string>
 </resources>

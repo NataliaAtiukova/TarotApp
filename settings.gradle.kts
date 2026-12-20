@@ -8,7 +8,7 @@ pluginManagement {
             }
         }
         mavenCentral()
-        maven { url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven") } // Репозиторий RuStore
+        maven { url = uri("https://nexus-external.rustore.ru/repository/maven-rustore-exposed") } // Репозиторий RuStore
         gradlePluginPortal()
     }
 }
@@ -18,7 +18,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven") } // Репозиторий RuStore
+        maven { url = uri("https://nexus-external.rustore.ru/repository/maven-rustore-exposed") } // Репозиторий RuStore
     }
 }
 

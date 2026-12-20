@@ -4,72 +4,66 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.layout.*
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Subscriptions
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.tarotapp.reading.components.*
+import com.tarotapp.reading.data.TarotDeck
 import com.tarotapp.reading.ui.theme.TarotAppTheme
+import com.tarotapp.reading.utils.LanguageManager
 import com.tarotapp.reading.utils.showYandexAppOpenAd
-import com.tarotapp.reading.TarotApplication
-import androidx.compose.runtime.collectAsState
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
-import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.product.ProductSubscription
-import com.tarotapp.reading.components.TarotScreens
-import com.tarotapp.reading.components.SubscriptionScreen
-import com.tarotapp.reading.utils.LanguageManager
-import com.tarotapp.reading.utils.LanguageTestHelper
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import kotlin.io.println
-import java.lang.System.currentTimeMillis
+import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 
 class MainActivity : ComponentActivity() {
     private lateinit var billingClient: RuStoreBillingClient
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.applyLanguage(newBase, LanguageManager.getCurrentLanguage(newBase)))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // Инициализация RuStoreBillingClient
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         billingClient = RuStoreBillingClientFactory.create(
             context = this,
             consoleApplicationId = "2063587401",
-            deeplinkScheme = "com.tarotapp.reading"
+            deeplinkScheme = BuildConfig.APPLICATION_ID
         )
-
-        setContent {
-            TarotAppTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    MainApp(billingClient)
-                }
-            }
-        }
+        setContent { TarotAppTheme { MainApp(billingClient) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -78,235 +72,126 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-sealed class Screen(val route: String, val icon: @Composable () -> Unit, val labelResId: Int) {
-    object Home : Screen(
-        "tarot",
-        { Icon(Icons.Filled.Home, contentDescription = null) },
-        R.string.nav_home
-    )
-    object History : Screen(
-        "history",
-        { Icon(Icons.Filled.History, contentDescription = null) },
-        R.string.nav_history
-    )
-    object Subscription : Screen(
-        "subscription",
-        { Icon(Icons.Filled.Subscriptions, contentDescription = null) },
-        R.string.nav_subscriptions
-    )
+private enum class Tab(val route: String, val label: Int, val icon: ImageVector) {
+    HOME("tarot", R.string.nav_home, Icons.Outlined.Today),
+    DECKS("decks", R.string.nav_decks, Icons.Outlined.Style),
+    HISTORY("history", R.string.nav_history, Icons.Outlined.History)
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
 fun MainApp(billingClient: RuStoreBillingClient) {
     val context = LocalContext.current
     val isSdkInitialized by TarotApplication.isSdkInitialized.collectAsState()
-    var adShownOnLaunch by remember { mutableStateOf(false) }
-
-    // Тестирование мультиязычности при запуске
-    LaunchedEffect(Unit) {
-        Log.d("TarotApp", "Запуск тестирования мультиязычности...")
-        LanguageTestHelper.checkLocalizationCompleteness(context)
-        LanguageTestHelper.testLanguageManager(context)
-        LanguageTestHelper.testTarotCardData(context)
-    }
-
+    var adShownOnLaunch by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isSdkInitialized) {
         if (isSdkInitialized && !adShownOnLaunch) {
-            Log.d("TarotAppAds", "SDK initialized, showing App Open Ad...")
-            showYandexAppOpenAd(context)
             adShownOnLaunch = true
-        } else {
-            Log.d("TarotAppAds", "SDK not ready yet. isSdkInitialized: $isSdkInitialized, adShownOnLaunch: $adShownOnLaunch")
+            showYandexAppOpenAd(context)
         }
     }
 
-    val sharedPreferences = context.getSharedPreferences("subscriptions", Context.MODE_PRIVATE)
-
+    var selectedDeck by remember { mutableStateOf(TarotDeck.selected(context)) }
     val navController = rememberNavController()
-    val items = listOf(Screen.Home, Screen.History)
-
-    var currentSubscription by remember { mutableStateOf<ProductSubscription?>(
-        // Создаем фиктивную подписку, чтобы все экраны были доступны
-        ProductSubscription(
-            subscriptionPeriod = null,
-            freeTrialPeriod = null,
-            gracePeriod = null,
-            introductoryPrice = null,
-            introductoryPriceAmount = null,
-            introductoryPricePeriod = null
-        )
-    ) }
-    var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-
-    // Проверка состояния подписок при запуске приложения закомментирована
-    // LaunchedEffect(Unit) {
-    //     updateSubscriptionsStatus(billingClient, sharedPreferences) { subscription ->
-    //         currentSubscription = subscription
-    //     }
-    // }
-
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = navBackStackEntry?.destination
+    val currentRoute = navBackStackEntry?.destination?.route
+    fun openTab(tab: Tab) {
+        navController.navigate(tab.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    // The existing release makes all spreads available until a purchase changes the active plan.
+    var currentSubscription by remember {
+        mutableStateOf<ProductSubscription?>(unrestrictedSubscription())
+    }
+    var isLoading by remember { mutableStateOf(false) }
+    val isSubscribed = currentSubscription != null
 
     Scaffold(
         bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp
-            ) {
-                items.forEach { screen ->
-                    val selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true
-                    
-                    NavigationBarItem(
-                        icon = { 
-                            AnimatedContent(
-                                targetState = selected,
-                                transitionSpec = {
-                                    fadeIn(animationSpec = tween(150, 150)).togetherWith(
-                                    fadeOut(animationSpec = tween(150)))
-                                }
-                            ) { isSelected ->
-                                Box(
-                                    modifier = Modifier.size(24.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    screen.icon()
-                                }
-                            }
-                        },
-                        label = { 
-                            Text(
-                                text = context.getString(screen.labelResId),
-                                style = MaterialTheme.typography.labelMedium
-                            ) 
-                        },
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(screen.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+            if (Tab.entries.any { it.route == currentRoute }) {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        tonalElevation = 0.dp
+                    ) {
+                        Tab.entries.forEach { tab ->
+                            NavigationBarItem(
+                                selected = currentRoute == tab.route,
+                                onClick = { openTab(tab) },
+                                icon = { Icon(tab.icon, contentDescription = null) },
+                                label = { Text(stringResource(tab.label)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = Color.Transparent,
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
                         }
-                    )
+                    }
                 }
             }
         }
-    ) { paddingValues ->
+    ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = "tarot",
-            modifier = Modifier.padding(paddingValues)
+            startDestination = Tab.HOME.route,
+            modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
+            enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(260)) { it / 18 } },
+            exitTransition = { fadeOut(tween(140)) },
+            popEnterTransition = { fadeIn(tween(220)) },
+            popExitTransition = { fadeOut(tween(140)) }
         ) {
-            composable(
-                "tarot",
-                enterTransition = { fadeIn(animationSpec = tween(300)) },
-                exitTransition = { fadeOut(animationSpec = tween(300)) }
-            ) {
+            composable(Tab.HOME.route) {
                 TarotScreens(
-                    navigateToSingleCard = { navController.navigate("single") },
-                    navigateToThreeCards = {
-                        if (currentSubscription != null) {
-                            navController.navigate("three")
-                        }
+                    deck = selectedDeck,
+                    isSubscribed = isSubscribed,
+                    onOpenReading = { count -> navController.navigate("reading/${selectedDeck.id}/$count") },
+                    onOpenDecks = { openTab(Tab.DECKS) },
+                    onOpenLanguage = { navController.navigate("language_settings") }
+                )
+            }
+            composable(Tab.DECKS.route) {
+                DeckLibraryScreen(
+                    selectedDeck,
+                    onSelect = { deck ->
+                        deck.select(context)
+                        selectedDeck = deck
                     },
-                    navigateToFiveCards = {
-                        if (currentSubscription != null) {
-                            navController.navigate("five")
-                        }
-                    },
-                    navigateToTenCards = {
-                        if (currentSubscription != null) {
-                            navController.navigate("ten")
-                        }
-                    },
-                    navigateToHistory = { navController.navigate("history") },
-                    navigateToLanguageSettings = { navController.navigate("language_settings") },
-                    hasThreeCardSubscription = currentSubscription != null,
-                    hasPremiumSubscription = currentSubscription != null
+                    onGuide = { deck -> navController.navigate("guide/${deck.id}") }
                 )
             }
-            
             composable(
-                "single",
-                enterTransition = { slideInHorizontally() + fadeIn() },
-                exitTransition = { slideOutHorizontally() + fadeOut() },
-                popEnterTransition = { slideInHorizontally(initialOffsetX = { -it }) + fadeIn() },
-                popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut() }
-            ) {
-                SingleCardScreen(
-                    isSubscribed = currentSubscription != null,
-                    onNavigateBack = { navController.popBackStack() }
+                "reading/{deck}/{count}",
+                arguments = listOf(navArgument("deck") { type = NavType.StringType },
+                    navArgument("count") { type = NavType.IntType })
+            ) { entry ->
+                ReadingScreen(
+                    deck = TarotDeck.fromId(entry.arguments?.getString("deck")),
+                    count = entry.arguments?.getInt("count") ?: 1,
+                    onBack = { navController.popBackStack() }
                 )
             }
-            
-            composable(
-                "three",
-                enterTransition = { slideInHorizontally() + fadeIn() },
-                exitTransition = { slideOutHorizontally() + fadeOut() },
-                popEnterTransition = { slideInHorizontally(initialOffsetX = { -it }) + fadeIn() },
-                popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut() }
-            ) {
-                MultiCardScreen(
-                    numCards = 3, 
-                    isSubscribed = currentSubscription != null,
-                    onNavigateBack = { navController.popBackStack() }
-                )
+            composable("guide/{deck}") { entry ->
+                DeckGuideScreen(TarotDeck.fromId(entry.arguments?.getString("deck"))) {
+                    navController.popBackStack()
+                }
             }
-            
-            composable(
-                "five",
-                enterTransition = { slideInHorizontally() + fadeIn() },
-                exitTransition = { slideOutHorizontally() + fadeOut() },
-                popEnterTransition = { slideInHorizontally(initialOffsetX = { -it }) + fadeIn() },
-                popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut() }
-            ) {
-                PremiumTarotScreen(
-                    numCards = 5, 
-                    isSubscribed = currentSubscription != null,
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-            
-            composable(
-                "ten",
-                enterTransition = { slideInHorizontally() + fadeIn() },
-                exitTransition = { slideOutHorizontally() + fadeOut() },
-                popEnterTransition = { slideInHorizontally(initialOffsetX = { -it }) + fadeIn() },
-                popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut() }
-            ) {
-                PremiumTarotScreen(
-                    numCards = 10, 
-                    isSubscribed = currentSubscription != null,
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-            
-            composable(
-                "history",
-                enterTransition = { fadeIn(animationSpec = tween(300)) },
-                exitTransition = { fadeOut(animationSpec = tween(300)) }
-            ) {
-                HistoryScreen(isSubscribed = currentSubscription != null)
-            }
-            
-            composable(
-                "subscription",
-                enterTransition = { fadeIn(animationSpec = tween(300)) },
-                exitTransition = { fadeOut(animationSpec = tween(300)) }
-            ) {
+            composable(Tab.HISTORY.route) { HistoryScreen(isSubscribed) }
+            composable("subscription") {
                 SubscriptionScreen(
                     currentSubscription = currentSubscription,
-                    onNavigateToTarotScreens = { navController.navigate("tarot") },
+                    onNavigateToTarotScreens = { openTab(Tab.HOME) },
                     onSubscribe = { productId ->
                         isLoading = true
                         handleSubscriptionPurchase(
                             billingClient,
-                            sharedPreferences,
+                            context.getSharedPreferences("subscriptions", Context.MODE_PRIVATE),
                             productId
                         ) { subscription ->
                             currentSubscription = subscription
@@ -314,28 +199,31 @@ fun MainApp(billingClient: RuStoreBillingClient) {
                         }
                     },
                     isLoading = isLoading,
-                    errorMessage = errorMessage
+                    errorMessage = null
                 )
             }
-            
-            composable(
-                "language_settings",
-                enterTransition = { fadeIn(animationSpec = tween(300)) },
-                exitTransition = { fadeOut(animationSpec = tween(300)) }
-            ) {
+            composable("language_settings") {
                 LanguageSettingsScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onLanguageChanged = {
-                        // Перезапускаем приложение для применения изменений языка
-                        val intent = Intent(context, MainActivity::class.java)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                        context.startActivity(intent)
+                        context.startActivity(Intent(context, MainActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        })
                     }
                 )
             }
         }
     }
 }
+
+private fun unrestrictedSubscription() = ProductSubscription(
+    subscriptionPeriod = null,
+    freeTrialPeriod = null,
+    gracePeriod = null,
+    introductoryPrice = null,
+    introductoryPriceAmount = null,
+    introductoryPricePeriod = null
+)
 
 fun handleSubscriptionPurchase(
     billingClient: RuStoreBillingClient,

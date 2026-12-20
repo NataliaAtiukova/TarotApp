@@ -2,7 +2,7 @@
     <string name="app_name">Tarot: Divination &amp; Card Reading</string>
     
     <!-- Navigation -->
-    <string name="nav_home">Home</string>
+    <string name="nav_home">Today</string>
     <string name="nav_history">History</string>
     <string name="nav_subscriptions">Subscriptions</string>
     
@@ -136,4 +136,34 @@
     <string name="restart_required">The app needs to be restarted to apply language changes</string>
     <string name="restart_now">Restart Now</string>
     <string name="later">Later</string>
+
+    <!-- Deck library and readings -->
+    <string name="home_brand">Tarot</string>
+    <string name="nav_decks">Decks</string>
+    <string name="active_deck">Active deck</string>
+    <string name="home_spreads">Spreads</string>
+    <string name="daily_prompt">What question is on your mind today?</string>
+    <string name="deck_classic">Classic Tarot</string>
+    <string name="deck_classic_summary">Traditional Waite imagery</string>
+    <string name="deck_shadow">Moon in Shadow</string>
+    <string name="deck_shadow_summary">Gothic tarot · fear, choices and change</string>
+    <string name="deck_bond">Tarot of Intimacy</string>
+    <string name="deck_bond_summary">Relationships · desire, trust and boundaries</string>
+    <string name="deck_oracle">Lunar Oracle</string>
+    <string name="deck_oracle_summary">24 lunar symbols · rhythms and change</string>
+    <string name="deck_select">Select</string>
+    <string name="deck_selected">Selected</string>
+    <string name="deck_guide">Card guide</string>
+    <string name="deck_open_guide">Card guide · %1$s</string>
+    <string name="deck_search">Card name</string>
+    <string name="deck_no_cards">No cards found</string>
+    <string name="deck_meanings_english">Meanings are in English</string>
+    <string name="reading_prompt">Think of a question, then reveal your spread.</string>
+    <string name="reveal_spread">Reveal spread</string>
+    <string name="reading_position">Card %1$d</string>
+    <string name="reading_past">Past</string>
+    <string name="reading_present">Present</string>
+    <string name="reading_future">Future</string>
+    <string name="reading_saved">Spread saved</string>
+    <string name="btn_close">Close</string>
 </resources> 

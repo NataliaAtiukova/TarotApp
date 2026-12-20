@@ -1,47 +1,37 @@
 package com.tarotapp.reading.utils
 
 import android.content.Context
-import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import com.tarotapp.reading.data.SavedSpread
-import com.tarotapp.reading.TarotCard
+import com.tarotapp.reading.data.DeckCard
+import com.tarotapp.reading.data.TarotDeck
 
 data class TarotSpread(
     val cards: List<String>,
-    val date: String
+    val date: String,
+    val deckId: String? = null,
+    val cardIds: List<String>? = null
 )
 
 object HistoryManager {
     private const val PREFS_NAME = "tarot_history"
     private const val KEY_HISTORY = "tarot_spreads"
     private val gson = Gson()
+    private val listType = object : TypeToken<List<TarotSpread>>() {}.type
 
-    fun saveTarotSpread(context: Context, cards: List<TarotCard>, date: String) {
+    @Synchronized
+    fun saveTarotSpread(context: Context, cards: List<DeckCard>, date: String, deck: TarotDeck) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val history = loadHistory(context).toMutableList()
-        
-        val cardNames = cards.map { it.name }
-        val spread = TarotSpread(cardNames, date)
-        history.add(spread)
-        
-        val json = gson.toJson(history)
-        prefs.edit().putString(KEY_HISTORY, json).apply()
+        val spread = TarotSpread(cards.map { it.meaning.name }, date, deck.id, cards.map { it.id })
+        prefs.edit().putString(KEY_HISTORY, gson.toJson(loadHistory(context) + spread)).apply()
     }
 
     fun loadHistory(context: Context): List<TarotSpread> {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val json = prefs.getString(KEY_HISTORY, "[]")
-        val type = object : TypeToken<List<TarotSpread>>() {}.type
+        val json = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_HISTORY, "[]")
         return try {
-            gson.fromJson(json, type) ?: emptyList()
-        } catch (e: Exception) {
+            gson.fromJson(json, listType) ?: emptyList()
+        } catch (_: com.google.gson.JsonParseException) {
             emptyList()
         }
     }
-
-    fun clearHistory(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().clear().apply()
-    }
-} 
+}

@@ -1,260 +1,187 @@
 package com.tarotapp.reading.components
 
-import androidx.compose.foundation.layout.*
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.GroupWork
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.ViewModule
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.tarotapp.reading.R
-
-@Composable
-fun TarotScreens(
-    navigateToSingleCard: () -> Unit,
-    navigateToThreeCards: () -> Unit,
-    navigateToFiveCards: () -> Unit,
-    navigateToTenCards: () -> Unit,
-    navigateToHistory: () -> Unit,
-    navigateToLanguageSettings: () -> Unit,
-    hasThreeCardSubscription: Boolean,
-    hasPremiumSubscription: Boolean
-) {
-    val context = LocalContext.current
-    val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.background.copy(alpha = 0.8f),
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                    )
-                )
-            )
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(24.dp)
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = context.getString(R.string.main_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 32.dp)
-            )
-
-            Text(
-                text = context.getString(R.string.main_subtitle),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
-
-            // Одна карта: всегда доступно
-            MysticalTarotOption(
-                title = context.getString(R.string.spread_single_card),
-                description = context.getString(R.string.spread_single_card_desc),
-                icon = Icons.Filled.Star,
-                isAvailable = true,
-                onClick = navigateToSingleCard
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Три карты: доступно для подписки на 3 карты или премиум подписки
-            MysticalTarotOption(
-                title = context.getString(R.string.spread_three_cards),
-                description = context.getString(R.string.spread_three_cards_desc),
-                icon = Icons.Filled.GroupWork,
-                isAvailable = hasThreeCardSubscription || hasPremiumSubscription,
-                onClick = {
-                    if (hasThreeCardSubscription || hasPremiumSubscription) {
-                        navigateToThreeCards()
-                    } else {
-                        coroutineScope.launch {
-                            showSubscriptionWarning(snackbarHostState, context.getString(R.string.subscription_three_cards))
-                        }
-                    }
-                }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Пять карт: доступно только для премиум подписки
-            MysticalTarotOption(
-                title = context.getString(R.string.spread_five_cards),
-                description = context.getString(R.string.spread_five_cards_desc),
-                icon = Icons.Filled.Dashboard,
-                isAvailable = hasPremiumSubscription,
-                onClick = {
-                    if (hasPremiumSubscription) {
-                        navigateToFiveCards()
-                    } else {
-                        coroutineScope.launch {
-                            showSubscriptionWarning(snackbarHostState, context.getString(R.string.subscription_premium))
-                        }
-                    }
-                }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Десять карт: доступно только для премиум подписки
-            MysticalTarotOption(
-                title = context.getString(R.string.spread_celtic_cross),
-                description = context.getString(R.string.spread_celtic_cross_desc),
-                icon = Icons.Filled.ViewModule,
-                isAvailable = hasPremiumSubscription,
-                onClick = {
-                    if (hasPremiumSubscription) {
-                        navigateToTenCards()
-                    } else {
-                        coroutineScope.launch {
-                            showSubscriptionWarning(snackbarHostState, context.getString(R.string.subscription_premium))
-                        }
-                    }
-                }
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // История: доступно для всех подписок
-            MysticalTarotOption(
-                title = context.getString(R.string.spread_history),
-                description = context.getString(R.string.spread_history_desc),
-                icon = Icons.Filled.History,
-                isAvailable = true,
-                onClick = navigateToHistory
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            // Кнопка настроек языка
-            MysticalTarotOption(
-                title = context.getString(R.string.language_settings),
-                description = context.getString(R.string.select_language),
-                icon = Icons.Filled.Settings,
-                isAvailable = true,
-                onClick = navigateToLanguageSettings
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Snackbar для отображения предупреждений
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
-        }
-    }
-}
+import com.tarotapp.reading.data.TarotDeck
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MysticalTarotOption(
-    title: String,
-    description: String,
-    icon: ImageVector,
-    isAvailable: Boolean,
-    onClick: () -> Unit
+fun TarotScreens(
+    deck: TarotDeck,
+    isSubscribed: Boolean,
+    onOpenReading: (Int) -> Unit,
+    onOpenDecks: () -> Unit,
+    onOpenLanguage: () -> Unit
 ) {
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val disabledColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)
-    val cardColor = if (isAvailable) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    val textColor = if (isAvailable) MaterialTheme.colorScheme.onSurface else disabledColor
-    val accentColor = if (isAvailable) primaryColor else disabledColor
+    var showSpreads by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val locked = stringResource(R.string.subscription_required)
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = cardColor),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = if (isAvailable) 4.dp else 1.dp
-        ),
-        border = if (isAvailable) BorderStroke(1.dp, primaryColor.copy(alpha = 0.3f)) else null,
-        onClick = onClick
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Card(
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = accentColor.copy(alpha = 0.1f)
-                ),
-                modifier = Modifier.size(56.dp)
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            val cardHeight = (maxHeight * 0.58f).coerceIn(200.dp, 452.dp)
+            Column(
+                Modifier.widthIn(max = 540.dp).fillMaxWidth()
+                    .verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 15.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = title,
-                        tint = accentColor,
-                        modifier = Modifier.size(28.dp)
+                    Text(
+                        stringResource(R.string.tarot_of_the_day),
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.weight(1f)
                     )
+                    TextButton(onClick = onOpenDecks, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                        Text(stringResource(deck.title), style = MaterialTheme.typography.labelLarge)
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(16.dp))
+                    }
+                    IconButton(onClick = onOpenLanguage, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Outlined.Language, stringResource(R.string.language_settings),
+                            modifier = Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+
+                CopperCardBack(
+                    Modifier.height(cardHeight).aspectRatio(0.64f, matchHeightConstraintsFirst = true)
+                )
+
+                Spacer(Modifier.height(20.dp))
+                CopperAction(stringResource(R.string.draw_card), onClick = { onOpenReading(1) })
+                Spacer(Modifier.height(8.dp))
+                SpreadRow(Icons.Outlined.Style, stringResource(R.string.home_spreads)) {
+                    showSpreads = true
                 }
             }
-            
-            Spacer(modifier = Modifier.width(16.dp))
-            
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = textColor
-                )
-                
-                Spacer(modifier = Modifier.height(4.dp))
-                
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = textColor.copy(alpha = 0.7f)
-                )
+        }
+    }
+
+    if (showSpreads) {
+        ModalBottomSheet(onDismissRequest = { showSpreads = false }) {
+            Column(
+                Modifier.widthIn(max = 540.dp).fillMaxWidth().align(Alignment.CenterHorizontally)
+                    .verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 24.dp)
+            ) {
+                Text(stringResource(R.string.home_spreads), style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(bottom = 10.dp))
+                SpreadOptions.forEachIndexed { index, option ->
+                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    SpreadRow(
+                        option.icon,
+                        stringResource(option.title),
+                        subtitle = stringResource(option.summary),
+                        locked = if (isSubscribed) null else locked
+                    ) {
+                        showSpreads = false
+                        if (isSubscribed) onOpenReading(option.count)
+                        else scope.launch { snackbar.showSnackbar(locked) }
+                    }
+                }
             }
         }
     }
 }
 
-suspend fun showSubscriptionWarning(
-    snackbarHostState: SnackbarHostState,
-    subscriptionType: String
+private data class SpreadOption(val count: Int, @StringRes val title: Int, @StringRes val summary: Int, val icon: ImageVector)
+
+private val SpreadOptions = listOf(
+    SpreadOption(3, R.string.spread_three_cards, R.string.spread_three_cards_desc, Icons.Outlined.Style),
+    SpreadOption(5, R.string.spread_five_cards, R.string.spread_five_cards_desc, Icons.Outlined.Dashboard),
+    SpreadOption(10, R.string.spread_celtic_cross, R.string.spread_celtic_cross_desc, Icons.Outlined.GridView)
+)
+
+@Composable
+private fun SpreadRow(
+    icon: ImageVector,
+    label: String,
+    subtitle: String? = null,
+    locked: String? = null,
+    onClick: () -> Unit
 ) {
-    snackbarHostState.showSnackbar(subscriptionType)
-} 
+    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surface.copy(alpha = 0f)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 6.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                if (subtitle != null) {
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Icon(
+                if (locked == null) Icons.AutoMirrored.Outlined.KeyboardArrowRight else Icons.Outlined.Lock,
+                locked, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+internal fun CopperAction(label: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+        shape = CircleShape,
+        border = BorderStroke(1.dp, colors.primary),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.onSurface),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
+    ) {
+        Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp), tint = colors.primary)
+        Spacer(Modifier.width(10.dp))
+        Text(label, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+internal fun CopperCardBack(modifier: Modifier = Modifier) {
+    AsyncImage(
+        model = "file:///android_asset/decks/copper_back.webp",
+        contentDescription = null,
+        modifier = modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Composable
+internal fun DeckCover(deck: TarotDeck, modifier: Modifier = Modifier) {
+    AsyncImage(
+        model = "file:///android_asset/${deck.art}",
+        contentDescription = null,
+        modifier = modifier.clip(RoundedCornerShape(10.dp)).background(deck.shade),
+        contentScale = ContentScale.Crop
+    )
+}

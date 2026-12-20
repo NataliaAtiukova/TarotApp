@@ -2,7 +2,7 @@
     <string name="app_name">तारो: भविष्यवाणी और कार्ड रीडिंग</string>
     
     <!-- नेविगेशन -->
-    <string name="nav_home">होम</string>
+    <string name="nav_home">आज</string>
     <string name="nav_history">इतिहास</string>
     <string name="nav_subscriptions">सदस्यताएं</string>
     
@@ -136,4 +136,34 @@
     <string name="restart_required">भाषा परिवर्तन लागू करने के लिए ऐप को पुनरारंभ करना होगा</string>
     <string name="restart_now">अभी पुनरारंभ करें</string>
     <string name="later">बाद में</string>
+
+    <!-- Deck library and readings -->
+    <string name="home_brand">टैरो</string>
+    <string name="nav_decks">डेक</string>
+    <string name="active_deck">सक्रिय डेक</string>
+    <string name="home_spreads">स्प्रेड</string>
+    <string name="daily_prompt">आज आपके मन में क्या सवाल है?</string>
+    <string name="deck_classic">क्लासिक टैरो</string>
+    <string name="deck_classic_summary">वेट की पारंपरिक चित्रकला</string>
+    <string name="deck_shadow">छाया में चाँद</string>
+    <string name="deck_shadow_summary">गॉथिक टैरो · डर, चुनाव और बदलाव</string>
+    <string name="deck_bond">निकटता का टैरो</string>
+    <string name="deck_bond_summary">रिश्ते · चाहत, भरोसा और सीमाएँ</string>
+    <string name="deck_oracle">चंद्र ओरेकल</string>
+    <string name="deck_oracle_summary">24 चंद्र प्रतीक · लय और बदलाव</string>
+    <string name="deck_select">चुनें</string>
+    <string name="deck_selected">चुना गया</string>
+    <string name="deck_guide">कार्ड गाइड</string>
+    <string name="deck_open_guide">गाइड · %1$s</string>
+    <string name="deck_search">कार्ड का नाम</string>
+    <string name="deck_no_cards">कोई कार्ड नहीं मिला</string>
+    <string name="deck_meanings_english">अर्थ अंग्रेज़ी में हैं</string>
+    <string name="reading_prompt">एक सवाल सोचें, फिर स्प्रेड खोलें।</string>
+    <string name="reveal_spread">स्प्रेड खोलें</string>
+    <string name="reading_position">कार्ड %1$d</string>
+    <string name="reading_past">अतीत</string>
+    <string name="reading_present">वर्तमान</string>
+    <string name="reading_future">भविष्य</string>
+    <string name="reading_saved">स्प्रेड सहेजा गया</string>
+    <string name="btn_close">बंद करें</string>
 </resources> 
